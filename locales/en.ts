@@ -127,11 +127,7 @@ export const en: Dictionary = {
   admin: {
     title: "Anas Bake — Offline & Daily Order Log",
     subtitle: "Stored 100% locally in your browser (0 server quota)",
-    pinPrompt: "Enter owner admin PIN / password",
-    pinPlaceholder: "Admin PIN",
-    unlockBtn: "Unlock",
-    wrongPin: "Incorrect PIN. Please try again.",
-    lockBtn: "Lock",
+    accessBadge: "Protected by Cloudflare Access",
     exportCsv: "Export CSV",
     backHome: "Back to Store",
     todayPrep: "Today's Prep Totals",

@@ -12,7 +12,6 @@ export const SITE_CONFIG = {
   whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801834568058").replace(/\D/g, ""),
   phoneNumber: process.env.NEXT_PUBLIC_PHONE_NUMBER || "+8801834568058",
   webhookUrl: process.env.NEXT_PUBLIC_SHEET_WEBHOOK_URL || "",
-  adminPin: process.env.NEXT_PUBLIC_ADMIN_PIN || "techjubair@2026",
   submitCooldownMs: 10000,
   hours: {
     bn: "প্রতিদিন সকাল ৯:৩০টা – রাত ৯:৩০টা",

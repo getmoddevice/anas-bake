@@ -7,15 +7,13 @@ import {
   ClipboardList,
   Code2,
   Download,
-  Lock,
   Package,
   Plus,
   Settings,
+  ShieldCheck,
   Trash2,
-  Unlock,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { SITE_CONFIG } from "@/data/config";
 import { formatBDT } from "@/lib/pricing";
 import { ProductManagerTab } from "@/components/admin/ProductManagerTab";
 import { StorefrontTab } from "@/components/admin/StorefrontTab";
@@ -40,9 +38,6 @@ export function AdminLogClient() {
     clearOrderRecords,
   } = useApp();
 
-  const [unlocked, setUnlocked] = useState(false);
-  const [pinInput, setPinInput] = useState("");
-  const [pinError, setPinError] = useState("");
   const [activeTab, setActiveTab] = useState<AdminTabId>("products");
 
   // Offline order form state
@@ -72,17 +67,6 @@ export function AdminLogClient() {
       { orders: 0, cakes: 0, icecreams: 0, chocolates: 0, revenue: 0 }
     );
   }, [orders, todayKey]);
-
-  const handleUnlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pinInput.trim() === SITE_CONFIG.adminPin) {
-      setUnlocked(true);
-      setPinError("");
-      setPinInput("");
-    } else {
-      setPinError(t.admin.wrongPin);
-    }
-  };
 
   const handleAddOffline = (e: React.FormEvent) => {
     e.preventDefault();
@@ -174,56 +158,6 @@ export function AdminLogClient() {
     URL.revokeObjectURL(url);
   };
 
-  if (!unlocked) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <div className="rounded-3xl border border-cocoa/10 bg-white p-7 text-center shadow-bakery-lg">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-cocoa text-goldbrand-light">
-            <Lock className="h-6 w-6" />
-          </div>
-          <h1 className="mt-4 font-display text-xl font-bold text-cocoa">
-            {lang === "bn"
-              ? "Anas Bake — অ্যাডমিন স্টুডিও"
-              : "Anas Bake — Admin Studio"}
-          </h1>
-          <p className="mt-1 text-xs text-cocoa-muted">{t.admin.subtitle}</p>
-          <p className="mt-4 text-xs font-semibold text-cocoa-light">
-            {t.admin.pinPrompt}
-          </p>
-
-          <form onSubmit={handleUnlock} className="mt-3 space-y-3">
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              placeholder={t.admin.pinPlaceholder}
-              className="w-full rounded-xl border border-cocoa/20 bg-cream px-4 py-2.5 text-center text-base font-bold tracking-wide text-cocoa outline-none focus:border-rosebrand"
-            />
-            {pinError && (
-              <p className="text-xs font-semibold text-rosebrand">{pinError}</p>
-            )}
-            <button
-              type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-cocoa px-5 py-2.5 text-sm font-bold text-cream transition hover:bg-cocoa-dark"
-            >
-              <Unlock className="h-4 w-4" />
-              <span>{t.admin.unlockBtn}</span>
-            </button>
-          </form>
-
-          <Link
-            href="/"
-            className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-cocoa-muted hover:text-rosebrand"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{t.admin.backHome}</span>
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   const tabs: { id: AdminTabId; label: string; icon: React.ReactNode }[] = [
     {
       id: "products",
@@ -267,14 +201,10 @@ export function AdminLogClient() {
           <p className="text-xs text-cocoa-muted">{t.admin.subtitle}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setUnlocked(false)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-cocoa/20 bg-white px-4 py-2 text-xs font-bold text-cocoa hover:bg-cream-deep"
-        >
-          <Lock className="h-3.5 w-3.5" />
-          <span>{t.admin.lockBtn}</span>
-        </button>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
+          <ShieldCheck className="h-4 w-4" />
+          <span>{t.admin.accessBadge}</span>
+        </span>
       </div>
 
       {/* 4 Tabs Navigation */}

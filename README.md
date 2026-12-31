@@ -12,7 +12,7 @@ Production-ready, 100% static Next.js 14 (App Router) storefront for **Anas Bake
 - **Ultra-lightweight Inline SVG Art** + CSS gradients + `lucide-react` icons (zero heavy external image bandwidth)
 - **Instant-Load SSG** — zero full-page loading spinners or splash screens
 - **Duplicate-Submit Protection** — 10-second client-side cooldown lock after WhatsApp checkout
-- **100% Local Offline Admin Log (`/admin-log`)** — PIN-protected (`techjubair@2026` default, alphanumeric), daily prep totals, and CSV export stored in `localStorage`
+- **100% Local Offline Admin Studio (`/admin-log`)** — Edge-protected via Cloudflare Zero Trust Access (Email OTP on `/admin-log/*`), with daily prep totals and CSV export stored in `localStorage` (no client-side secrets or hardcoded PINs)
 
 ## Local Development
 Using `pnpm`:
@@ -33,7 +33,8 @@ Copy `.env.example` to `.env.local` (or set in Cloudflare Pages → Settings →
 - `NEXT_PUBLIC_PHONE_NUMBER` — Display/call number (default `+8801834568058`)
 - `NEXT_PUBLIC_WHATSAPP_HANDLE` — Contact handle shown in footer (default `@techjubair`)
 - `NEXT_PUBLIC_SHEET_WEBHOOK_URL` — Optional Google Apps Script Web App URL (receives silent `POST` only on explicit Confirm Order)
-- `NEXT_PUBLIC_ADMIN_PIN` — Client-side alphanumeric PIN for `/admin-log` (default `techjubair@2026`)
+
+> **Security Note:** Never store admin passwords/PINs in `NEXT_PUBLIC_*` variables or client-side code. Protect `/admin-log/*` using **Cloudflare Zero Trust → Access → Applications → Self-hosted** with an Email OTP Allow policy scoped strictly to `/admin-log/*`.
 
 ## Cloudflare Pages Deployment Settings
 1. Push this repo to GitHub/GitLab.
