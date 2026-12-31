@@ -19,8 +19,8 @@ export const SITE_CONFIG = {
     en: "Daily 9:30 AM – 9:30 PM",
   },
   location: {
-    bn: "খুরুশকুল ও কক্সবাজার সদর, বাংলাদেশ",
-    en: "Khurushkul & Cox's Bazar Sadar, Bangladesh",
+    bn: "খুরুশকুল আশ্রয়ণ প্রকল্প, সুগন্ধা ভবন, B-16, কক্সবাজার",
+    en: "Khurushkul Ashrayan Project, Sugandha Bhaban, B-16, Cox's Bazar",
   },
 };
 
@@ -90,8 +90,8 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
   {
     id: "pickup",
     label: {
-      bn: "কিচেন থেকে পিকআপ (খুরুশকুল)",
-      en: "Self Pickup from Kitchen (Khurushkul)",
+      bn: "কিচেন থেকে পিকআপ (খুরুশকুল আশ্রয়ণ প্রকল্প, সুগন্ধা ভবন, B-16, কক্সবাজার)",
+      en: "Self Pickup from Kitchen (Khurushkul Ashrayan Project, Sugandha Bhaban, B-16, Cox's Bazar)",
     },
     shortLabel: {
       bn: "পিকআপ",

@@ -157,7 +157,9 @@ export function formatOrderReceipt(params: {
       `📞 মোবাইল: ${phone}`,
       `📍 জোন: ${zone.label.bn}`,
       `🕒 স্লট: ${slot}`,
-      zoneId === "pickup" ? `🏠 পিকআপ: খুরুশকুল কিচেন` : `🏠 ঠিকানা: ${address}`,
+      zoneId === "pickup"
+        ? `🏠 পিকআপ: ${SITE_CONFIG.location.bn}`
+        : `🏠 ঠিকানা: ${address}`,
       `💳 পেমেন্ট: ${paymentText}`,
     ].join("\n");
   }
@@ -176,7 +178,9 @@ export function formatOrderReceipt(params: {
     `📞 Phone: ${phone}`,
     `📍 Zone: ${zone.label.en}`,
     `🕒 Slot: ${slot}`,
-    zoneId === "pickup" ? `🏠 Pickup: Khurushkul Kitchen` : `🏠 Address: ${address}`,
+    zoneId === "pickup"
+      ? `🏠 Pickup: ${SITE_CONFIG.location.en}`
+      : `🏠 Address: ${address}`,
     `💳 Payment: ${paymentText}`,
   ].join("\n");
 }
