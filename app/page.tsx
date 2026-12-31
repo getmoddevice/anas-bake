@@ -1,14 +1,6 @@
 import React from "react";
-import { Hero } from "@/components/Hero";
-import { MenuSection } from "@/components/MenuSection";
-import { CustomCakeBuilder } from "@/components/CustomCakeBuilder";
+import { MarketCatalog } from "@/components/MarketCatalog";
 
 export default function HomePage() {
-  return (
-    <>
-      <Hero />
-      <MenuSection />
-      <CustomCakeBuilder />
-    </>
-  );
+  return <MarketCatalog />;
 }
