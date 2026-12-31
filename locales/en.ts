@@ -112,7 +112,7 @@ export const en: Dictionary = {
   },
   footer: {
     about:
-      "Your trusted local kitchen for hygienic homemade cakes, creamy ice creams, and handcrafted chocolates in Khurushkul & Cox's Bazar.",
+      "A local reference for published cake and ice cream listings and market prices around Khurushkul and Cox's Bazar.",
     quickLinks: "Quick Links",
     serviceArea: "Service Area & Hours",
     contactTitle: "Direct Contact",
