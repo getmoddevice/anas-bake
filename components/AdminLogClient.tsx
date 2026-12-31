@@ -194,11 +194,11 @@ export function AdminLogClient() {
           <form onSubmit={handleUnlock} className="mt-3 space-y-3">
             <input
               type="password"
-              inputMode="numeric"
+              autoComplete="current-password"
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               placeholder={t.admin.pinPlaceholder}
-              className="w-full rounded-xl border border-cocoa/20 bg-cream px-4 py-2.5 text-center text-base font-bold tracking-widest text-cocoa outline-none focus:border-rosebrand"
+              className="w-full rounded-xl border border-cocoa/20 bg-cream px-4 py-2.5 text-center text-base font-bold tracking-wide text-cocoa outline-none focus:border-rosebrand"
             />
             {pinError && (
               <p className="text-xs font-semibold text-rosebrand">{pinError}</p>

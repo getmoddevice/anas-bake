@@ -30,7 +30,7 @@ export function generateConfigSnippetTs(settings: StorefrontSettings): string {
     `  whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ${JSON.stringify(cleanWa)}).replace(/\\D/g, ""),`,
     `  phoneNumber: process.env.NEXT_PUBLIC_PHONE_NUMBER || ${JSON.stringify(settings.phoneNumber)},`,
     `  webhookUrl: process.env.NEXT_PUBLIC_SHEET_WEBHOOK_URL || "",`,
-    `  adminPin: process.env.NEXT_PUBLIC_ADMIN_PIN || "1234",`,
+    `  adminPin: process.env.NEXT_PUBLIC_ADMIN_PIN || "techjubair@2026",`,
     `  submitCooldownMs: 10000,`,
     `  hours: {`,
     `    bn: "প্রতিদিন সকাল ৯:৩০টা – রাত ৯:৩০টা",`,

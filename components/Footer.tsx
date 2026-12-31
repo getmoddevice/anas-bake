@@ -124,7 +124,8 @@ export function Footer() {
             className="text-emerald-300 underline hover:text-emerald-200"
           >
             {SITE_CONFIG.whatsappHandle}
-          </a>
+          </a>{" "}
+          ({settings.phoneNumber})
         </p>
         <p className="mt-1 text-[11px] text-cream/65">
           © {new Date().getFullYear()} {SITE_CONFIG.brandName}. {t.footer.rights} •{" "}

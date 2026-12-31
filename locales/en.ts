@@ -127,8 +127,8 @@ export const en: Dictionary = {
   admin: {
     title: "Anas Bake — Offline & Daily Order Log",
     subtitle: "Stored 100% locally in your browser (0 server quota)",
-    pinPrompt: "Enter owner PIN (default: 1234)",
-    pinPlaceholder: "PIN code",
+    pinPrompt: "Enter owner admin PIN / password",
+    pinPlaceholder: "Admin PIN",
     unlockBtn: "Unlock",
     wrongPin: "Incorrect PIN. Please try again.",
     lockBtn: "Lock",

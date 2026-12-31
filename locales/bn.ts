@@ -124,8 +124,8 @@ export const bn = {
   admin: {
     title: "Anas Bake — অফলাইন ও দৈনিক অর্ডার লগ",
     subtitle: "১০০% লোকাল ব্রাউজার স্টোরেজে সংরক্ষিত (০ সার্ভার কোটা)",
-    pinPrompt: "মালিকের পিন দিন (ডিফল্ট: 1234)",
-    pinPlaceholder: "পিন নম্বর",
+    pinPrompt: "মালিকের অ্যাডমিন পিন / পাসওয়ার্ড দিন",
+    pinPlaceholder: "অ্যাডমিন পিন",
     unlockBtn: "আনলক করুন",
     wrongPin: "ভুল পিন! আবার চেষ্টা করুন।",
     lockBtn: "লক করুন",
