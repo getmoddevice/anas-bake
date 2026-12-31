@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, MessageCircle, Plus, Snowflake } from "lucide-react";
+import { Check, MessageCircle, Plus, Snowflake, Sparkles } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { ProductArt } from "@/components/ProductArt";
 import { formatBDT } from "@/lib/pricing";
@@ -9,13 +9,14 @@ import { buildWhatsAppUrl, formatQuickProductMessage } from "@/lib/whatsapp";
 import type { Product } from "@/locales/types";
 
 export function ProductCard({ product }: { product: Product }) {
-  const { lang, t, addToCart } = useApp();
+  const { lang, t, addToCart, settings } = useApp();
   const [selectedIdx, setSelectedIdx] = useState(
     product.options.length > 1 && product.category === "cakes" ? 1 : 0
   );
   const [justAdded, setJustAdded] = useState(false);
 
   const selectedOption = product.options[selectedIdx] || product.options[0];
+  const customBadge = product.badge?.[lang]?.trim();
 
   const handleAdd = () => {
     addToCart({
@@ -36,7 +37,8 @@ export function ProductCard({ product }: { product: Product }) {
       product.title[lang],
       selectedOption.label[lang],
       selectedOption.price
-    )
+    ),
+    settings.whatsappNumber
   );
 
   return (
@@ -48,6 +50,7 @@ export function ProductCard({ product }: { product: Product }) {
           bgTo={product.bgTo}
           accent={product.accentColor}
           title={product.title[lang]}
+          imageUrl={product.imageUrl}
         />
         {/* Stock Badge */}
         <span
@@ -59,6 +62,14 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {product.stock === "in_stock" ? t.menu.inStock : t.menu.preorder}
         </span>
+
+        {/* Custom Design Badge */}
+        {customBadge && (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-rosebrand px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            <Sparkles className="h-3 w-3" />
+            <span>{customBadge}</span>
+          </span>
+        )}
 
         {/* Temperature-Controlled Badge for Ice Creams */}
         {product.temperatureControlled && (

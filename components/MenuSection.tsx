@@ -3,12 +3,11 @@
 import React, { useMemo, useState } from "react";
 import { Cake, Candy, IceCreamCone, LayoutGrid } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { PRODUCTS } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
 import type { CategoryId } from "@/locales/types";
 
 export function MenuSection() {
-  const { t } = useApp();
+  const { t, products } = useApp();
   const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
 
   const tabs: { id: CategoryId; label: string; icon: React.ReactNode }[] = [
@@ -27,9 +26,9 @@ export function MenuSection() {
   ];
 
   const filteredProducts = useMemo(() => {
-    if (activeCategory === "all") return PRODUCTS;
-    return PRODUCTS.filter((p) => p.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === "all") return products;
+    return products.filter((p) => p.category === activeCategory);
+  }, [activeCategory, products]);
 
   return (
     <section id="menu" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">

@@ -1,4 +1,9 @@
-import type { DeliveryZone, CustomFlavor } from "@/locales/types";
+import type {
+  CustomFlavor,
+  DeliveryZone,
+  StorefrontSettings,
+  ThemePresetId,
+} from "@/locales/types";
 
 export const SITE_CONFIG = {
   brandName: "Anas Bake",
@@ -18,6 +23,32 @@ export const SITE_CONFIG = {
     en: "Khurushkul & Cox's Bazar Sadar, Bangladesh",
   },
 };
+
+export const THEME_PRESETS: {
+  id: ThemePresetId;
+  label: { bn: string; en: string };
+  swatch: string;
+  soft: string;
+}[] = [
+  {
+    id: "rose",
+    label: { bn: "স্ট্রবেরি রোজ (ডিফল্ট)", en: "Strawberry Rose (Default)" },
+    swatch: "#E11D48",
+    soft: "#FFF1F2",
+  },
+  {
+    id: "chocolate-gold",
+    label: { bn: "ওয়ার্ম চকলেট গোল্ড", en: "Warm Chocolate Gold" },
+    swatch: "#B45309",
+    soft: "#FEF3C7",
+  },
+  {
+    id: "pistachio",
+    label: { bn: "পেস্তা মিন্ট", en: "Pistachio Mint" },
+    swatch: "#059669",
+    soft: "#ECFDF5",
+  },
+];
 
 export const DELIVERY_ZONES: DeliveryZone[] = [
   {
@@ -75,6 +106,17 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
     },
   },
 ];
+
+export const DEFAULT_STOREFRONT_SETTINGS: StorefrontSettings = {
+  whatsappNumber: SITE_CONFIG.whatsappNumber,
+  phoneNumber: SITE_CONFIG.phoneNumber,
+  announcement: {
+    bn: "",
+    en: "",
+  },
+  themePreset: "rose",
+  deliveryZones: DELIVERY_ZONES,
+};
 
 export const CUSTOM_CAKE_FLAVORS: CustomFlavor[] = [
   {

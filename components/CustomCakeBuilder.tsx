@@ -7,13 +7,12 @@ import {
   CUSTOM_CAKE_FLAVORS,
   CUSTOM_CAKE_WEIGHTS,
   CUSTOM_TIME_SLOTS,
-  DELIVERY_ZONES,
 } from "@/data/config";
 import { formatBDT } from "@/lib/pricing";
 import { buildWhatsAppUrl, formatCustomCakeMessage } from "@/lib/whatsapp";
 
 export function CustomCakeBuilder() {
-  const { lang, t, addToCart, setCartOpen } = useApp();
+  const { lang, t, addToCart, setCartOpen, settings } = useApp();
   const [flavorId, setFlavorId] = useState(CUSTOM_CAKE_FLAVORS[0].id);
   const [weightId, setWeightId] = useState(CUSTOM_CAKE_WEIGHTS[0].id);
   const [cakeMessage, setCakeMessage] = useState("");
@@ -77,7 +76,8 @@ export function CustomCakeBuilder() {
       timeSlot,
       notes: notes.trim(),
       referenceLink: referenceLink.trim(),
-    })
+    }),
+    settings.whatsappNumber
   );
 
   return (
@@ -316,7 +316,7 @@ export function CustomCakeBuilder() {
         </div>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {DELIVERY_ZONES.map((zone) => (
+          {settings.deliveryZones.map((zone) => (
             <div
               key={zone.id}
               className="rounded-2xl border border-cocoa/10 bg-white p-5 shadow-bakery"

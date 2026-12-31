@@ -2,6 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Default Theme: Strawberry Rose */
+  --brand-accent: 225 29 72;
+  --brand-accent-hover: 190 18 60;
+  --brand-accent-soft: 255 241 242;
+}
+
+html[data-theme="chocolate-gold"] {
+  --brand-accent: 180 83 9;
+  --brand-accent-hover: 146 64 14;
+  --brand-accent-soft: 254 243 199;
+}
+
+html[data-theme="pistachio"] {
+  --brand-accent: 5 150 105;
+  --brand-accent-hover: 4 120 87;
+  --brand-accent-soft: 236 253 245;
+}
+
 html {
   scroll-behavior: smooth;
 }

@@ -8,11 +8,12 @@ import { SITE_CONFIG } from "@/data/config";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function Footer() {
-  const { lang, t } = useApp();
+  const { lang, t, settings } = useApp();
   const waUrl = buildWhatsAppUrl(
     lang === "bn"
       ? "আসসালামু আলাইকুম Anas Bake! যোগাযোগ করতে চাই।"
-      : "Hello Anas Bake! I would like to get in touch."
+      : "Hello Anas Bake! I would like to get in touch.",
+    settings.whatsappNumber
   );
 
   return (
@@ -101,10 +102,10 @@ export function Footer() {
             <p className="flex items-center gap-2">
               <Phone className="h-3.5 w-3.5 text-goldbrand-light" />
               <a
-                href={`tel:${SITE_CONFIG.phoneNumber}`}
+                href={`tel:${settings.phoneNumber}`}
                 className="hover:text-white hover:underline"
               >
-                {SITE_CONFIG.phoneNumber}
+                {settings.phoneNumber}
               </a>
             </p>
           </div>

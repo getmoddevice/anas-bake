@@ -21,9 +21,9 @@ const config: Config = {
           dark: "#271714",
         },
         rosebrand: {
-          DEFAULT: "#E11D48",
-          hover: "#BE123C",
-          soft: "#FFF1F2",
+          DEFAULT: "rgb(var(--brand-accent) / <alpha-value>)",
+          hover: "rgb(var(--brand-accent-hover) / <alpha-value>)",
+          soft: "rgb(var(--brand-accent-soft) / <alpha-value>)",
         },
         goldbrand: {
           DEFAULT: "#D97706",

@@ -13,7 +13,7 @@ import { useApp } from "@/context/AppContext";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function Hero() {
-  const { lang, t } = useApp();
+  const { lang, t, settings } = useApp();
 
   const genericWaMsg =
     lang === "bn"
@@ -58,7 +58,7 @@ export function Hero() {
               <span>{t.hero.ctaCustom}</span>
             </a>
             <a
-              href={buildWhatsAppUrl(genericWaMsg)}
+              href={buildWhatsAppUrl(genericWaMsg, settings.whatsappNumber)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"

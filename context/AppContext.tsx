@@ -10,12 +10,22 @@ import React, {
 } from "react";
 import { bn, type Dictionary } from "@/locales/bn";
 import { en } from "@/locales/en";
-import type { CartItem, Language, OrderRecord } from "@/locales/types";
+import { PRODUCTS } from "@/data/products";
+import { DEFAULT_STOREFRONT_SETTINGS } from "@/data/config";
+import type {
+  CartItem,
+  Language,
+  OrderRecord,
+  Product,
+  StorefrontSettings,
+} from "@/locales/types";
 
 const STORAGE_KEYS = {
   lang: "anas_bake_lang_v1",
   cart: "anas_bake_cart_v1",
   orders: "anas_bake_orders_v1",
+  products: "anas_bake_custom_products",
+  settings: "anas_bake_storefront_settings_v1",
 };
 
 interface AppContextValue {
@@ -23,6 +33,16 @@ interface AppContextValue {
   t: Dictionary;
   toggleLang: () => void;
   setLang: (lang: Language) => void;
+  products: Product[];
+  hasCustomProducts: boolean;
+  upsertProduct: (product: Product) => void;
+  deleteProduct: (id: string) => void;
+  replaceProducts: (next: Product[]) => void;
+  resetProducts: () => void;
+  settings: StorefrontSettings;
+  hasCustomSettings: boolean;
+  updateSettings: (next: StorefrontSettings) => void;
+  resetSettings: () => void;
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
@@ -43,6 +63,12 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>("bn");
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [hasCustomProducts, setHasCustomProducts] = useState(false);
+  const [settings, setSettings] = useState<StorefrontSettings>(
+    DEFAULT_STOREFRONT_SETTINGS
+  );
+  const [hasCustomSettings, setHasCustomSettings] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [isCartOpen, setCartOpen] = useState(false);
@@ -54,6 +80,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const savedLang = window.localStorage.getItem(STORAGE_KEYS.lang);
       if (savedLang === "bn" || savedLang === "en") {
         setLangState(savedLang);
+      }
+
+      const savedProducts = window.localStorage.getItem(STORAGE_KEYS.products);
+      if (savedProducts) {
+        const parsed = JSON.parse(savedProducts);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setProducts(parsed);
+          setHasCustomProducts(true);
+        }
+      }
+
+      const savedSettings = window.localStorage.getItem(STORAGE_KEYS.settings);
+      if (savedSettings) {
+        const parsed = JSON.parse(savedSettings);
+        if (parsed && typeof parsed === "object") {
+          setSettings({
+            ...DEFAULT_STOREFRONT_SETTINGS,
+            ...parsed,
+            announcement: {
+              ...DEFAULT_STOREFRONT_SETTINGS.announcement,
+              ...(parsed.announcement || {}),
+            },
+            deliveryZones:
+              Array.isArray(parsed.deliveryZones) &&
+              parsed.deliveryZones.length > 0
+                ? parsed.deliveryZones
+                : DEFAULT_STOREFRONT_SETTINGS.deliveryZones,
+          });
+          setHasCustomSettings(true);
+        }
       }
 
       const savedCart = window.localStorage.getItem(STORAGE_KEYS.cart);
@@ -85,6 +141,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [lang, hydrated]);
 
   useEffect(() => {
+    document.documentElement.setAttribute("data-theme", settings.themePreset);
+  }, [settings.themePreset]);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
@@ -101,6 +161,89 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // Ignore quota errors
     }
   }, [orders, hydrated]);
+
+  const persistProducts = useCallback((next: Product[]) => {
+    setProducts(next);
+    setHasCustomProducts(true);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(next));
+    } catch {
+      // Ignore quota errors
+    }
+  }, []);
+
+  const upsertProduct = useCallback(
+    (product: Product) => {
+      setProducts((prev) => {
+        const idx = prev.findIndex((p) => p.id === product.id);
+        const next =
+          idx >= 0
+            ? prev.map((p) => (p.id === product.id ? product : p))
+            : [product, ...prev];
+        try {
+          window.localStorage.setItem(
+            STORAGE_KEYS.products,
+            JSON.stringify(next)
+          );
+        } catch {
+          // Ignore quota errors
+        }
+        return next;
+      });
+      setHasCustomProducts(true);
+    },
+    []
+  );
+
+  const deleteProduct = useCallback((id: string) => {
+    setProducts((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(next));
+      } catch {
+        // Ignore quota errors
+      }
+      return next;
+    });
+    setHasCustomProducts(true);
+  }, []);
+
+  const replaceProducts = useCallback(
+    (next: Product[]) => {
+      persistProducts(next);
+    },
+    [persistProducts]
+  );
+
+  const resetProducts = useCallback(() => {
+    setProducts(PRODUCTS);
+    setHasCustomProducts(false);
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.products);
+    } catch {
+      // Ignore quota errors
+    }
+  }, []);
+
+  const updateSettings = useCallback((next: StorefrontSettings) => {
+    setSettings(next);
+    setHasCustomSettings(true);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(next));
+    } catch {
+      // Ignore quota errors
+    }
+  }, []);
+
+  const resetSettings = useCallback(() => {
+    setSettings(DEFAULT_STOREFRONT_SETTINGS);
+    setHasCustomSettings(false);
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.settings);
+    } catch {
+      // Ignore quota errors
+    }
+  }, []);
 
   const setLang = useCallback((next: Language) => {
     setLangState(next);
@@ -187,6 +330,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       t,
       toggleLang,
       setLang,
+      products,
+      hasCustomProducts,
+      upsertProduct,
+      deleteProduct,
+      replaceProducts,
+      resetProducts,
+      settings,
+      hasCustomSettings,
+      updateSettings,
+      resetSettings,
       cart,
       cartCount,
       cartSubtotal,
@@ -207,6 +360,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       t,
       toggleLang,
       setLang,
+      products,
+      hasCustomProducts,
+      upsertProduct,
+      deleteProduct,
+      replaceProducts,
+      resetProducts,
+      settings,
+      hasCustomSettings,
+      updateSettings,
+      resetSettings,
       cart,
       cartCount,
       cartSubtotal,

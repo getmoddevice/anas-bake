@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { DELIVERY_ZONES, SITE_CONFIG } from "@/data/config";
+import { SITE_CONFIG } from "@/data/config";
 import { calculateDeliveryFee, formatBDT, getZoneById } from "@/lib/pricing";
 import { buildWhatsAppUrl, formatOrderReceipt } from "@/lib/whatsapp";
 import type { DeliveryZoneId, PaymentMethodId } from "@/locales/types";
@@ -28,12 +28,15 @@ export function CartDrawer() {
     removeFromCart,
     clearCart,
     addOrderRecord,
+    settings,
   } = useApp();
 
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [zoneId, setZoneId] = useState<DeliveryZoneId>("khurushkul");
-  const [slot, setSlot] = useState(DELIVERY_ZONES[0].slots[0]);
+  const [slot, setSlot] = useState(
+    settings.deliveryZones[0]?.slots[0] || "10:00 AM - 1:00 PM"
+  );
   const [address, setAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("cod");
   const [errorMsg, setErrorMsg] = useState("");
@@ -41,7 +44,10 @@ export function CartDrawer() {
   const [cooldownSec, setCooldownSec] = useState(0);
   const submittingRef = useRef(false);
 
-  const selectedZone = useMemo(() => getZoneById(zoneId), [zoneId]);
+  const selectedZone = useMemo(
+    () => getZoneById(zoneId, settings.deliveryZones),
+    [zoneId, settings.deliveryZones]
+  );
 
   useEffect(() => {
     if (!selectedZone.slots.includes(slot)) {
@@ -58,8 +64,8 @@ export function CartDrawer() {
   }, [cooldownSec]);
 
   const deliveryFee = useMemo(
-    () => calculateDeliveryFee(zoneId, cartSubtotal),
-    [zoneId, cartSubtotal]
+    () => calculateDeliveryFee(zoneId, cartSubtotal, settings.deliveryZones),
+    [zoneId, cartSubtotal, settings.deliveryZones]
   );
 
   const total = cartSubtotal + deliveryFee;
@@ -99,6 +105,7 @@ export function CartDrawer() {
       customerName: cleanName,
       phone: cleanPhone,
       zoneId,
+      zones: settings.deliveryZones,
       slot,
       address: cleanAddress,
       paymentMethod,
@@ -168,7 +175,7 @@ export function CartDrawer() {
     }
 
     // Open pre-filled WhatsApp order receipt
-    const waUrl = buildWhatsAppUrl(receipt);
+    const waUrl = buildWhatsAppUrl(receipt, settings.whatsappNumber);
     window.open(waUrl, "_blank", "noopener,noreferrer");
 
     // 10-second duplicate-submission cooldown lock
@@ -372,7 +379,7 @@ export function CartDrawer() {
                     onChange={(e) => setZoneId(e.target.value as DeliveryZoneId)}
                     className="mt-1 w-full rounded-xl border border-cocoa/20 bg-white px-3 py-2.5 text-sm text-cocoa outline-none focus:border-rosebrand"
                   >
-                    {DELIVERY_ZONES.map((z) => (
+                    {settings.deliveryZones.map((z) => (
                       <option key={z.id} value={z.id}>
                         {z.label[lang]} ({z.fee === 0 ? t.delivery.freeLabel : formatBDT(z.fee, lang)})
                       </option>

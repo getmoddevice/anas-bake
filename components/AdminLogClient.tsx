@@ -4,25 +4,35 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ClipboardList,
+  Code2,
   Download,
   Lock,
+  Package,
   Plus,
+  Settings,
   Trash2,
   Unlock,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { DELIVERY_ZONES, SITE_CONFIG } from "@/data/config";
+import { SITE_CONFIG } from "@/data/config";
 import { formatBDT } from "@/lib/pricing";
+import { ProductManagerTab } from "@/components/admin/ProductManagerTab";
+import { StorefrontTab } from "@/components/admin/StorefrontTab";
+import { PublishBackupTab } from "@/components/admin/PublishBackupTab";
 import type {
   DeliveryZoneId,
   OrderRecord,
   PaymentMethodId,
 } from "@/locales/types";
 
+type AdminTabId = "products" | "storefront" | "publish" | "orders";
+
 export function AdminLogClient() {
   const {
     lang,
     t,
+    settings,
     orders,
     addOrderRecord,
     updateOrderStatus,
@@ -33,6 +43,7 @@ export function AdminLogClient() {
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState("");
   const [pinError, setPinError] = useState("");
+  const [activeTab, setActiveTab] = useState<AdminTabId>("products");
 
   // Offline order form state
   const [customerName, setCustomerName] = useState("");
@@ -85,7 +96,9 @@ export function AdminLogClient() {
       customerName: customerName.trim(),
       phone: phone.trim() || "N/A",
       zone,
-      slot: DELIVERY_ZONES.find((z) => z.id === zone)?.slots[0] || "4:00 PM - 8:00 PM",
+      slot:
+        settings.deliveryZones.find((z) => z.id === zone)?.slots[0] ||
+        "4:00 PM - 8:00 PM",
       address: zone === "pickup" ? "Kitchen Pickup" : "Phone / Walk-in",
       paymentMethod,
       subtotal: numericAmount,
@@ -169,7 +182,9 @@ export function AdminLogClient() {
             <Lock className="h-6 w-6" />
           </div>
           <h1 className="mt-4 font-display text-xl font-bold text-cocoa">
-            {t.admin.title}
+            {lang === "bn"
+              ? "Anas Bake — অ্যাডমিন স্টুডিও"
+              : "Anas Bake — Admin Studio"}
           </h1>
           <p className="mt-1 text-xs text-cocoa-muted">{t.admin.subtitle}</p>
           <p className="mt-4 text-xs font-semibold text-cocoa-light">
@@ -209,6 +224,29 @@ export function AdminLogClient() {
     );
   }
 
+  const tabs: { id: AdminTabId; label: string; icon: React.ReactNode }[] = [
+    {
+      id: "products",
+      label: lang === "bn" ? "পণ্য ও ডিজাইন" : "Products & Designs",
+      icon: <Package className="h-4 w-4" />,
+    },
+    {
+      id: "storefront",
+      label: lang === "bn" ? "দোকান ও ডেলিভারি" : "Storefront & Delivery",
+      icon: <Settings className="h-4 w-4" />,
+    },
+    {
+      id: "publish",
+      label: lang === "bn" ? "কোড ও ব্যাকআপ" : "Publish & Backup",
+      icon: <Code2 className="h-4 w-4" />,
+    },
+    {
+      id: "orders",
+      label: lang === "bn" ? "অর্ডার লগ" : "Order Log",
+      icon: <ClipboardList className="h-4 w-4" />,
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {/* Header */}
@@ -222,232 +260,267 @@ export function AdminLogClient() {
             {t.admin.backHome}
           </Link>
           <h1 className="mt-1 font-display text-2xl font-bold text-cocoa">
-            {t.admin.title}
+            {lang === "bn"
+              ? "Anas Bake — অ্যাডমিন কন্ট্রোল প্যানেল"
+              : "Anas Bake — Admin Control Panel"}
           </h1>
           <p className="text-xs text-cocoa-muted">{t.admin.subtitle}</p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>{t.admin.exportCsv}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setUnlocked(false)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-cocoa/20 bg-white px-4 py-2 text-xs font-bold text-cocoa hover:bg-cream-deep"
-          >
-            <Lock className="h-3.5 w-3.5" />
-            <span>{t.admin.lockBtn}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Daily Prep Totals */}
-      <div className="mt-6">
-        <h2 className="text-sm font-bold text-cocoa">{t.admin.todayPrep} ({todayKey})</h2>
-        <div className="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {[
-            { label: t.admin.totalOrders, value: String(todayStats.orders), color: "text-cocoa" },
-            { label: t.admin.cakesCount, value: String(todayStats.cakes), color: "text-rosebrand" },
-            { label: t.admin.icecreamsCount, value: String(todayStats.icecreams), color: "text-sky-700" },
-            { label: t.admin.chocolatesCount, value: String(todayStats.chocolates), color: "text-goldbrand-dark" },
-            { label: t.admin.totalRevenue, value: formatBDT(todayStats.revenue, lang), color: "text-emerald-700" },
-          ].map((card) => (
-            <div
-              key={card.label}
-              className="rounded-2xl border border-cocoa/10 bg-white p-4 shadow-sm"
-            >
-              <p className="text-xs font-medium text-cocoa-muted">{card.label}</p>
-              <p className={`mt-1 text-2xl font-extrabold ${card.color}`}>{card.value}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Add Offline Order Form */}
-      <form
-        onSubmit={handleAddOffline}
-        className="mt-7 rounded-2xl border border-cocoa/10 bg-white p-5 shadow-bakery"
-      >
-        <h2 className="text-sm font-bold text-cocoa">{t.admin.addOfflineTitle}</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
-          <input
-            type="text"
-            required
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder={t.admin.customerName}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
-          />
-          <input
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder={t.admin.phone}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
-          />
-          <select
-            value={zone}
-            onChange={(e) => setZone(e.target.value as DeliveryZoneId)}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
-          >
-            {DELIVERY_ZONES.map((z) => (
-              <option key={z.id} value={z.id}>
-                {z.shortLabel[lang]}
-              </option>
-            ))}
-          </select>
-          <select
-            value={paymentMethod}
-            onChange={(e) => setPaymentMethod(e.target.value as PaymentMethodId)}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
-          >
-            <option value="cod">{t.cart.cod}</option>
-            <option value="bkash_nagad">{t.cart.bkashNagad}</option>
-          </select>
-        </div>
-
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-6">
-          <input
-            type="text"
-            required
-            value={itemsSummary}
-            onChange={(e) => setItemsSummary(e.target.value)}
-            placeholder={t.admin.itemsPlaceholder}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand md:col-span-2"
-          />
-          <input
-            type="number"
-            min="1"
-            required
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder={t.admin.amount}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
-          />
-          <input
-            type="number"
-            min="0"
-            value={cakesQty}
-            onChange={(e) => setCakesQty(e.target.value)}
-            placeholder={t.admin.cakeQty}
-            aria-label={t.admin.cakeQty}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
-          />
-          <input
-            type="number"
-            min="0"
-            value={iceQty}
-            onChange={(e) => setIceQty(e.target.value)}
-            placeholder={t.admin.iceQty}
-            aria-label={t.admin.iceQty}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
-          />
-          <input
-            type="number"
-            min="0"
-            value={chocQty}
-            onChange={(e) => setChocQty(e.target.value)}
-            placeholder={t.admin.chocQty}
-            aria-label={t.admin.chocQty}
-            className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
-          />
-        </div>
-
         <button
-          type="submit"
-          className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-rosebrand px-5 py-2.5 text-xs font-bold text-white transition hover:bg-rosebrand-hover"
+          type="button"
+          onClick={() => setUnlocked(false)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-cocoa/20 bg-white px-4 py-2 text-xs font-bold text-cocoa hover:bg-cream-deep"
         >
-          <Plus className="h-4 w-4" />
-          <span>{t.admin.addBtn}</span>
+          <Lock className="h-3.5 w-3.5" />
+          <span>{t.admin.lockBtn}</span>
         </button>
-      </form>
+      </div>
 
-      {/* Orders List */}
-      <div className="mt-7">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-cocoa">
-            {t.admin.ordersList} ({orders.length})
-          </h2>
-          {orders.length > 0 && (
+      {/* 4 Tabs Navigation */}
+      <div className="mt-6 flex flex-wrap gap-2 border-b border-cocoa/10 pb-3">
+        {tabs.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
             <button
+              key={tab.id}
               type="button"
-              onClick={() => {
-                if (window.confirm(t.admin.clearConfirm)) {
-                  clearOrderRecords();
-                }
-              }}
-              className="text-xs font-semibold text-rosebrand hover:underline"
+              onClick={() => setActiveTab(tab.id)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition sm:text-sm ${
+                active
+                  ? "border-cocoa bg-cocoa text-cream shadow-sm"
+                  : "border-cocoa/15 bg-white text-cocoa hover:border-rosebrand/40 hover:text-rosebrand"
+              }`}
             >
-              {t.admin.clearAll}
+              {tab.icon}
+              <span>{tab.label}</span>
             </button>
-          )}
-        </div>
+          );
+        })}
+      </div>
 
-        {orders.length === 0 ? (
-          <div className="mt-3 rounded-2xl border border-dashed border-cocoa/20 bg-white p-10 text-center text-xs text-cocoa-muted">
-            {t.admin.emptyList}
-          </div>
-        ) : (
-          <div className="mt-3 space-y-3">
-            {orders.map((order) => (
-              <div
-                key={order.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-cocoa/10 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+      {/* Tab Content */}
+      <div className="mt-6">
+        {activeTab === "products" && <ProductManagerTab />}
+        {activeTab === "storefront" && <StorefrontTab />}
+        {activeTab === "publish" && <PublishBackupTab />}
+
+        {activeTab === "orders" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-cocoa">
+                {t.admin.todayPrep} ({todayKey})
+              </h2>
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
               >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-extrabold text-cocoa">{order.id}</span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        order.source === "online"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-goldbrand-light text-goldbrand-dark"
-                      }`}
-                    >
-                      {order.source === "online" ? t.admin.sourceOnline : t.admin.sourceOffline}
-                    </span>
-                    <span className="text-[11px] text-cocoa-muted">
-                      {new Date(order.createdAt).toLocaleString()}
-                    </span>
-                  </div>
-                  <p className="text-sm font-bold text-cocoa">
-                    {order.customerName} • {order.phone}
-                  </p>
-                  <p className="text-xs text-cocoa-light">{order.itemsSummary}</p>
-                  <p className="text-[11px] text-cocoa-muted">
-                    {order.zone} • {order.slot} • {formatBDT(order.total, lang)}
-                  </p>
-                </div>
+                <Download className="h-3.5 w-3.5" />
+                <span>{t.admin.exportCsv}</span>
+              </button>
+            </div>
 
-                <div className="flex items-center gap-2">
-                  <select
-                    value={order.status}
-                    onChange={(e) =>
-                      updateOrderStatus(order.id, e.target.value as OrderRecord["status"])
-                    }
-                    className="rounded-lg border border-cocoa/20 bg-cream-warm px-2.5 py-1.5 text-xs font-bold text-cocoa"
-                  >
-                    <option value="pending">{t.admin.statusPending}</option>
-                    <option value="preparing">{t.admin.statusPreparing}</option>
-                    <option value="delivered">{t.admin.statusDelivered}</option>
-                  </select>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {[
+                { label: t.admin.totalOrders, value: String(todayStats.orders), color: "text-cocoa" },
+                { label: t.admin.cakesCount, value: String(todayStats.cakes), color: "text-rosebrand" },
+                { label: t.admin.icecreamsCount, value: String(todayStats.icecreams), color: "text-sky-700" },
+                { label: t.admin.chocolatesCount, value: String(todayStats.chocolates), color: "text-goldbrand-dark" },
+                { label: t.admin.totalRevenue, value: formatBDT(todayStats.revenue, lang), color: "text-emerald-700" },
+              ].map((card) => (
+                <div
+                  key={card.label}
+                  className="rounded-2xl border border-cocoa/10 bg-white p-4 shadow-sm"
+                >
+                  <p className="text-xs font-medium text-cocoa-muted">{card.label}</p>
+                  <p className={`mt-1 text-2xl font-extrabold ${card.color}`}>{card.value}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Add Offline Order Form */}
+            <form
+              onSubmit={handleAddOffline}
+              className="rounded-2xl border border-cocoa/10 bg-white p-5 shadow-bakery"
+            >
+              <h3 className="text-sm font-bold text-cocoa">{t.admin.addOfflineTitle}</h3>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+                <input
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder={t.admin.customerName}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
+                />
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder={t.admin.phone}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
+                />
+                <select
+                  value={zone}
+                  onChange={(e) => setZone(e.target.value as DeliveryZoneId)}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
+                >
+                  {settings.deliveryZones.map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {z.shortLabel[lang]}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value as PaymentMethodId)}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
+                >
+                  <option value="cod">{t.cart.cod}</option>
+                  <option value="bkash_nagad">{t.cart.bkashNagad}</option>
+                </select>
+              </div>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-6">
+                <input
+                  type="text"
+                  required
+                  value={itemsSummary}
+                  onChange={(e) => setItemsSummary(e.target.value)}
+                  placeholder={t.admin.itemsPlaceholder}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand md:col-span-2"
+                />
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder={t.admin.amount}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={cakesQty}
+                  onChange={(e) => setCakesQty(e.target.value)}
+                  placeholder={t.admin.cakeQty}
+                  aria-label={t.admin.cakeQty}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={iceQty}
+                  onChange={(e) => setIceQty(e.target.value)}
+                  placeholder={t.admin.iceQty}
+                  aria-label={t.admin.iceQty}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={chocQty}
+                  onChange={(e) => setChocQty(e.target.value)}
+                  placeholder={t.admin.chocQty}
+                  aria-label={t.admin.chocQty}
+                  className="rounded-xl border border-cocoa/20 bg-cream px-3 py-2 text-sm text-cocoa outline-none focus:border-rosebrand"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-rosebrand px-5 py-2.5 text-xs font-bold text-white transition hover:bg-rosebrand-hover"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{t.admin.addBtn}</span>
+              </button>
+            </form>
+
+            {/* Orders List */}
+            <div>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-cocoa">
+                  {t.admin.ordersList} ({orders.length})
+                </h3>
+                {orders.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => deleteOrderRecord(order.id)}
-                    aria-label={t.admin.deleteBtn}
-                    className="rounded-lg p-2 text-cocoa-muted transition hover:bg-rosebrand-soft hover:text-rosebrand"
+                    onClick={() => {
+                      if (window.confirm(t.admin.clearConfirm)) {
+                        clearOrderRecords();
+                      }
+                    }}
+                    className="text-xs font-semibold text-rosebrand hover:underline"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    {t.admin.clearAll}
                   </button>
-                </div>
+                )}
               </div>
-            ))}
+
+              {orders.length === 0 ? (
+                <div className="mt-3 rounded-2xl border border-dashed border-cocoa/20 bg-white p-10 text-center text-xs text-cocoa-muted">
+                  {t.admin.emptyList}
+                </div>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  {orders.map((order) => (
+                    <div
+                      key={order.id}
+                      className="flex flex-col justify-between gap-3 rounded-2xl border border-cocoa/10 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-extrabold text-cocoa">{order.id}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              order.source === "online"
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-goldbrand-light text-goldbrand-dark"
+                            }`}
+                          >
+                            {order.source === "online" ? t.admin.sourceOnline : t.admin.sourceOffline}
+                          </span>
+                          <span className="text-[11px] text-cocoa-muted">
+                            {new Date(order.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="text-sm font-bold text-cocoa">
+                          {order.customerName} • {order.phone}
+                        </p>
+                        <p className="text-xs text-cocoa-light">{order.itemsSummary}</p>
+                        <p className="text-[11px] text-cocoa-muted">
+                          {order.zone} • {order.slot} • {formatBDT(order.total, lang)}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={order.status}
+                          onChange={(e) =>
+                            updateOrderStatus(order.id, e.target.value as OrderRecord["status"])
+                          }
+                          className="rounded-lg border border-cocoa/20 bg-cream-warm px-2.5 py-1.5 text-xs font-bold text-cocoa"
+                        >
+                          <option value="pending">{t.admin.statusPending}</option>
+                          <option value="preparing">{t.admin.statusPreparing}</option>
+                          <option value="delivered">{t.admin.statusDelivered}</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => deleteOrderRecord(order.id)}
+                          aria-label={t.admin.deleteBtn}
+                          className="rounded-lg p-2 text-cocoa-muted transition hover:bg-rosebrand-soft hover:text-rosebrand"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

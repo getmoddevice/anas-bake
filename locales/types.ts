@@ -8,6 +8,8 @@ export type PaymentMethodId = "cod" | "bkash_nagad";
 
 export type StockStatus = "in_stock" | "preorder_12h";
 
+export type ThemePresetId = "rose" | "chocolate-gold" | "pistachio";
+
 export type ArtworkVariant =
   | "chocolate-truffle-cake"
   | "red-velvet-cake"
@@ -22,7 +24,9 @@ export type ArtworkVariant =
   | "dark-bar"
   | "assorted-box"
   | "truffle-box"
-  | "hazelnut-bar";
+  | "hazelnut-bar"
+  | "cupcake"
+  | "giftbox";
 
 export interface LocalizedText {
   bn: string;
@@ -41,9 +45,11 @@ export interface Product {
   title: LocalizedText;
   description: LocalizedText;
   stock: StockStatus;
+  badge?: LocalizedText;
   featured?: boolean;
   temperatureControlled?: boolean;
   artwork: ArtworkVariant;
+  imageUrl?: string;
   accentColor: string;
   bgFrom: string;
   bgTo: string;
@@ -64,6 +70,14 @@ export interface DeliveryZone {
   freeAbove: number | null;
   slots: string[];
   note: LocalizedText;
+}
+
+export interface StorefrontSettings {
+  whatsappNumber: string;
+  phoneNumber: string;
+  announcement: LocalizedText;
+  themePreset: ThemePresetId;
+  deliveryZones: DeliveryZone[];
 }
 
 export interface CartItem {

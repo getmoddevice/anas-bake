@@ -2,13 +2,18 @@ import { SITE_CONFIG } from "@/data/config";
 import { formatBDT, getZoneById } from "@/lib/pricing";
 import type {
   CartItem,
+  DeliveryZone,
   DeliveryZoneId,
   Language,
   PaymentMethodId,
 } from "@/locales/types";
 
-export function buildWhatsAppUrl(message: string): string {
-  return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export function buildWhatsAppUrl(
+  message: string,
+  phoneNumber?: string
+): string {
+  const digits = (phoneNumber || SITE_CONFIG.whatsappNumber).replace(/\D/g, "");
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
 export function formatQuickProductMessage(
@@ -86,6 +91,7 @@ export function formatOrderReceipt(params: {
   customerName: string;
   phone: string;
   zoneId: DeliveryZoneId;
+  zones?: DeliveryZone[];
   slot: string;
   address: string;
   paymentMethod: PaymentMethodId;
@@ -100,6 +106,7 @@ export function formatOrderReceipt(params: {
     customerName,
     phone,
     zoneId,
+    zones,
     slot,
     address,
     paymentMethod,
@@ -108,7 +115,7 @@ export function formatOrderReceipt(params: {
     total,
   } = params;
 
-  const zone = getZoneById(zoneId);
+  const zone = getZoneById(zoneId, zones);
   const paymentText =
     paymentMethod === "cod"
       ? lang === "bn"
