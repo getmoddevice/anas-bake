@@ -23,7 +23,7 @@ const CAKE_GARDEN = "https://www.foodpanda.com.bd/restaurant/yj9k/cake-garden";
 const SHWAPNO = "https://www.foodpanda.com.bd/shop/cmlp/shwapno-golpahar-chattogram-cmlp/category/0a8d0ed7-5a36-4676-9b52-4e1cc216b18c";
 
 const CAKE_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/8/8a/Cake0.jpg";
-const BIRTHDAY_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/e/e3/Pexels-markus-spiske-369267.jpg";
+const BIRTHDAY_IMAGE = "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Pexels-markus-spiske-369267.jpg/960px-Pexels-markus-spiske-369267.jpg";
 const BROWNIE_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/2/2a/Brownie_cake_with_ice_cream.jpg";
 const ICE_CREAM_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/b/b5/Tasty_ice_cream.jpg";
 const ICE_CREAM_ALT_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/4/47/Icecream_photography.jpg";
