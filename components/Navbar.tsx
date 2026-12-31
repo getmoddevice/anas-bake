@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { CakeSlice, Phone, ShoppingBag, ClipboardList } from "lucide-react";
+import { Phone, ShoppingBag, ClipboardList } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
 export function Navbar() {
@@ -19,9 +19,14 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         {/* Brand */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cocoa text-cream shadow-sm">
-            <CakeSlice className="h-5 w-5 text-goldbrand-light" />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="Anas Bake logo"
+            width={40}
+            height={40}
+            className="h-10 w-10 rounded-full object-cover shadow-sm ring-1 ring-goldbrand/50"
+          />
           <div className="leading-tight">
             <span className="block font-display text-lg font-bold tracking-tight text-cocoa">
               {t.brand}

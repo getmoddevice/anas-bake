@@ -4,7 +4,7 @@
 
 ---
 
-## Current Project State (2026-12-31 16:02 +06:00)
+## Current Project State (2026-12-31 18:25 +06:00)
 
 - **Live URL:** https://anas-bake.getmoddevice.workers.dev/
 - **Admin Studio URL:** https://anas-bake.getmoddevice.workers.dev/admin-log/
@@ -20,9 +20,9 @@
 - **Architecture:** 100% static Next.js 14 (`output: "export"` → `out/`), zero serverless invocations, zero DB read quotas, Cloudflare Workers Static Assets (`wrangler.jsonc`)
 
 ### Live Deployment Verification (PASS — 2026-12-31)
-- `GET /` → `200 OK` (`124,840 B`, `cf-cache-status: HIT`)
-- `GET /admin-log/` → `200 OK` (`21,311 B`)
-- `GET /test-404` → `404 Not Found` (`20,725 B`, custom `Anas Bake` 404 page)
+- `GET /` → `200 OK` (`cf-cache-status: HIT`)
+- `GET /admin-log/` → `200 OK`
+- `GET /test-404` → `404 Not Found` (custom `Anas Bake` 404 page)
 - Security headers (`_headers`): `nosniff`, `DENY`, `strict-origin-when-cross-origin`, `permissions-policy`.
 
 ### Done Commits (Skip Next Time)
@@ -32,17 +32,20 @@
 4. `ac6d7e8` — `feat: set real Anas Bake contact details and alphanumeric admin PIN`
 5. `7090166` — `chore: add wrangler static assets config for Cloudflare deploy`
 6. `3c81978` — `docs: verify live deployment on anas-bake.getmoddevice.workers.dev`
-7. *(This commit)* — `feat: update exact Anas Bake shop address in Khurushkul`
-   - Updated shop & pickup address across `data/config.ts`, `locales/bn.ts`, `locales/en.ts`, `lib/exportCode.ts`, and `lib/whatsapp.ts`.
+7. `2c4a203` — `feat: update exact Anas Bake shop address in Khurushkul`
+8. *(This commit)* — `feat: add 3D brand logo to header, footer, and favicon`
+   - Optimized circular 3D logo into `public/logo.png` (256×256, ~92 KB), `public/favicon.png` (64×64, ~7.3 KB), and `app/icon.png` (192×192, ~54 KB).
+   - Added rounded logo in `components/Navbar.tsx` and `components/Footer.tsx`.
+   - Added `metadataBase`, `icons`, `openGraph.images`, and `twitter` metadata in `app/layout.tsx`.
 
 ### Changed Files in Latest Entry
-- `data/config.ts`
-- `locales/bn.ts`
-- `locales/en.ts`
-- `lib/exportCode.ts`
-- `lib/whatsapp.ts`
+- `public/logo.png`
+- `public/favicon.png`
+- `app/icon.png`
+- `components/Navbar.tsx`
+- `components/Footer.tsx`
+- `app/layout.tsx`
 - `HANDOFF_LOG.md`
 
 ### Next Exact Step
-1. Wait for Cloudflare Workers auto-deploy from `main`, then verify the exact Khurushkul Ashrayan Project address appears in the Footer, Delivery & Pickup card, Cart Drawer pickup note, and WhatsApp receipt.
-2. Perform final mobile QA on https://anas-bake.getmoddevice.workers.dev/ and `/admin-log/` (`techjubair@2026`).
+1. After Cloudflare Workers auto-deploys from `main`, verify `/logo.png` and `/favicon.png` on https://anas-bake.getmoddevice.workers.dev/ and confirm the rounded logo appears in the header, footer, browser tab favicon, and WhatsApp/Facebook link preview.

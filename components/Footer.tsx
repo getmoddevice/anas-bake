@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { CakeSlice, Clock, MapPin, MessageCircle, Phone, ClipboardList } from "lucide-react";
+import { Clock, MapPin, MessageCircle, Phone, ClipboardList } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { SITE_CONFIG } from "@/data/config";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -21,10 +21,15 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
         {/* Brand */}
         <div className="md:col-span-1">
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream/10 text-goldbrand-light">
-              <CakeSlice className="h-5 w-5" />
-            </span>
+          <div className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="Anas Bake logo"
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-full object-cover shadow-sm ring-1 ring-goldbrand-light/50"
+            />
             <span className="font-display text-xl font-bold">{SITE_CONFIG.brandName}</span>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-cream/80">{t.footer.about}</p>
