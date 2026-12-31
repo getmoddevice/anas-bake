@@ -22,11 +22,11 @@ const CAKE_ZONE = "https://www.foodpanda.com.bd/restaurant/ynzh/cake-zone-ynzh";
 const CAKE_GARDEN = "https://www.foodpanda.com.bd/restaurant/yj9k/cake-garden";
 const SHWAPNO = "https://www.foodpanda.com.bd/shop/cmlp/shwapno-golpahar-chattogram-cmlp/category/0a8d0ed7-5a36-4676-9b52-4e1cc216b18c";
 
-const CAKE_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Cake0.jpg?width=900";
-const BIRTHDAY_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Pexels-markus-spiske-369267.jpg?width=900";
-const BROWNIE_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Brownie_cake_with_ice_cream.jpg?width=900";
-const ICE_CREAM_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Tasty_ice_cream.jpg?width=900";
-const ICE_CREAM_ALT_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Icecream_photography.jpg?width=900";
+const CAKE_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/8/8a/Cake0.jpg";
+const BIRTHDAY_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/e/e3/Pexels-markus-spiske-369267.jpg";
+const BROWNIE_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/2/2a/Brownie_cake_with_ice_cream.jpg";
+const ICE_CREAM_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/b/b5/Tasty_ice_cream.jpg";
+const ICE_CREAM_ALT_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/4/47/Icecream_photography.jpg";
 
 const ITEMS: MarketItem[] = [
   { id: "cz-vanilla", category: "cakes", name: { bn: "ভ্যানিলা কেক", en: "Vanilla Cake" }, size: "1 lb", price: 720, seller: "Cake Zone · Chattogram", sourceUrl: CAKE_ZONE, imageUrl: CAKE_IMAGE, imagePage: "https://commons.wikimedia.org/wiki/File:Cake0.jpg", imageCredit: "Toshtemirova Mushtariy · CC0" },
