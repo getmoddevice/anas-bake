@@ -1,0 +1,76 @@
+name: CI Verify
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/worker-admin-auth]
+
+jobs:
+  verify:
+    name: Build, Lint, Typecheck & Worker Auth Tests (Linux x64)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Worker auth security tests
+        run: node --test tests/worker-auth.test.mjs
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Production static export build
+        run: pnpm run build
+
+      - name: Verify out/ static assets & Admin files
+        run: |
+          set -euo pipefail
+          test -f out/index.html
+          test -f out/admin-log/index.html
+          test -f out/admin-log/index.txt
+          test -f out/404.html
+          test -f out/_headers
+          ls -la out/admin-log/
+
+      - name: Scan out/ and frontend source for leaked secrets or PINs
+        run: |
+          set -euo pipefail
+          if grep -rn -iE "adminPin|NEXT_PUBLIC_ADMIN_PIN|SESSION_SECRET|ADMIN_PASSWORD_HASH|pbkdf2_sha256" app components data lib locales out; then
+            echo "ERROR: Found disallowed secret or PIN reference!"
+            exit 1
+          fi
+          echo "Clean: zero secret/PIN references found in source and out/."
+
+      - name: Validate wrangler.jsonc Worker Static Assets config
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const cfg = JSON.parse(fs.readFileSync("wrangler.jsonc", "utf8"));
+            if (cfg.main !== "worker/index.js") throw new Error("Unexpected main: " + cfg.main);
+            if (!cfg.assets || cfg.assets.directory !== "./out") throw new Error("Invalid assets.directory");
+            if (cfg.assets.binding !== "ASSETS") throw new Error("Invalid assets.binding");
+            const rwf = cfg.assets.run_worker_first || [];
+            if (!rwf.includes("/admin-log") || !rwf.includes("/admin-log/*")) {
+              throw new Error("run_worker_first must protect /admin-log and /admin-log/*");
+            }
+            console.log("wrangler.jsonc verified:", JSON.stringify(cfg));
+          '
