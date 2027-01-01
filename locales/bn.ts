@@ -124,7 +124,8 @@ export const bn = {
   admin: {
     title: "Anas Bake — অফলাইন ও দৈনিক অর্ডার লগ",
     subtitle: "১০০% লোকাল ব্রাউজার স্টোরেজে সংরক্ষিত (০ সার্ভার কোটা)",
-    accessBadge: "Cloudflare Access দ্বারা সুরক্ষিত",
+    accessBadge: "Worker সেশন দ্বারা সুরক্ষিত",
+    logout: "লগআউট",
     exportCsv: "CSV এক্সপোর্ট",
     backHome: "হোমপেজে ফিরুন",
     todayPrep: "আজকের প্রস্তুতির সারসংক্ষেপ",

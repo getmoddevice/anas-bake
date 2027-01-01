@@ -127,7 +127,8 @@ export const en: Dictionary = {
   admin: {
     title: "Anas Bake — Offline & Daily Order Log",
     subtitle: "Stored 100% locally in your browser (0 server quota)",
-    accessBadge: "Protected by Cloudflare Access",
+    accessBadge: "Protected by Worker Auth",
+    logout: "Sign Out",
     exportCsv: "Export CSV",
     backHome: "Back to Store",
     todayPrep: "Today's Prep Totals",
