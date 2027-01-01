@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Code2,
   Download,
+  LogOut,
   Package,
   Plus,
   Settings,
@@ -201,10 +202,21 @@ export function AdminLogClient() {
           <p className="text-xs text-cocoa-muted">{t.admin.subtitle}</p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
-          <ShieldCheck className="h-4 w-4" />
-          <span>{t.admin.accessBadge}</span>
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
+            <ShieldCheck className="h-4 w-4" />
+            <span>{t.admin.accessBadge}</span>
+          </span>
+          <form method="POST" action="/admin-log/_auth/logout">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-full border border-cocoa/20 bg-white px-3.5 py-2 text-xs font-bold text-cocoa transition hover:border-rosebrand/40 hover:bg-rosebrand-soft hover:text-rosebrand"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>{t.admin.logout}</span>
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* 4 Tabs Navigation */}
